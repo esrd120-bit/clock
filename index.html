@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>שעון ותאריך</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0f2a5c">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;500;800&family=Frank+Ruhl+Libre:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f2a5c;--ink:#fff;--soft:rgba(255,255,255,.72);--acc:#ffc94a;--line:rgba(255,255,255,.18)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(#0f2a5c,#070f22);color:var(--ink);font:16px/1.4 Heebo,Arial,sans-serif;display:grid;place-items:center;padding:24px 16px}
+main{width:100%;max-width:640px;text-align:center}
+#day{font-size:clamp(20px,5vw,28px);font-weight:500;color:var(--acc);margin:0}
+#time{font-size:clamp(64px,22vw,150px);font-weight:800;line-height:1;margin:10px 0 4px;font-variant-numeric:tabular-nums;direction:ltr}
+#sec{font-size:.35em;font-weight:300;color:var(--soft);vertical-align:.9em;margin-inline-start:.15em}
+.dates{margin-top:22px;border-top:1px solid var(--line)}
+.dates div{padding:16px 0;border-bottom:1px solid var(--line)}
+.lbl{font-size:13px;color:var(--soft);margin:0 0 4px}
+#heb{font-family:"Frank Ruhl Libre",serif;font-size:clamp(28px,8vw,44px);font-weight:700;margin:0}
+#greg{font-size:clamp(22px,6vw,34px);font-weight:500;margin:0}
+</style>
+</head>
+<body>
+<main>
+<p id="day">&nbsp;</p>
+<div id="time">--:--</div>
+<div class="dates">
+<div><p class="lbl">תאריך עברי</p><p id="heb">&nbsp;</p></div>
+<div><p class="lbl">תאריך לועזי</p><p id="greg">&nbsp;</p></div>
+</div>
+</main>
+<script>
+{
+const L=[[400,'ת'],[300,'ש'],[200,'ר'],[100,'ק'],[90,'צ'],[80,'פ'],[70,'ע'],[60,'ס'],[50,'נ'],[40,'מ'],[30,'ל'],[20,'כ'],[10,'י'],[9,'ט'],[8,'ח'],[7,'ז'],[6,'ו'],[5,'ה'],[4,'ד'],[3,'ג'],[2,'ב'],[1,'א']];
+function gem(n){n=n%1000;let s='';while(n>0){if(n===15){s+='טו';break}if(n===16){s+='טז';break}const p=L.find(x=>x[0]<=n);s+=p[1];n-=p[0]}return s.length===1?s+'׳':s.slice(0,-1)+'״'+s.slice(-1)}
+const days=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const hf=new Intl.DateTimeFormat('he-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric'});
+const gf=new Intl.DateTimeFormat('he',{day:'numeric',month:'long',year:'numeric'});
+const $=id=>document.getElementById(id);let last='';
+function tick(){const d=new Date();const p=v=>String(v).padStart(2,'0');
+$('time').innerHTML=p(d.getHours())+':'+p(d.getMinutes())+'<span id="sec">'+p(d.getSeconds())+'</span>';
+const k=d.toDateString();if(k!==last){last=k;$('day').textContent='יום '+days[d.getDay()];
+try{const parts=hf.formatToParts(d);const g=t=>(parts.find(x=>x.type===t)||{}).value||'';
+$('heb').textContent=gem(parseInt(g('day').replace(/\D/g,''),10))+' ב'+g('month').replace(/^ב/,'')+' '+gem(parseInt(g('year').replace(/\D/g,''),10))}catch(e){$('heb').textContent=hf.format(d)}
+$('greg').textContent=gf.format(d)}}
+tick();setInterval(tick,1000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
